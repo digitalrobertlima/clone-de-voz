@@ -20,7 +20,8 @@ function h(tag, props = {}, ...filhos) {
   return el;
 }
 // Como o replaceChildren, mas aceita listas e pula o que não existe.
-const pintar = (...f) => tela.replaceChildren(...f.flat().filter((x) => x != null && x !== false));
+const encher = (el, ...f) => el.replaceChildren(...f.flat().filter((x) => x != null && x !== false));
+const pintar = (...f) => encher(tela, ...f);
 const ICONES = { toca: "M4 2l10 6-10 6z", mais: "M7 2h2v5h5v2H9v5H7V9H2V7h5z", baixa: "M7 1h2v7l3-3 1 1-5 5-5-5 1-1 3 3zM2 13h12v2H2z" };
 function icone(n) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -158,7 +159,7 @@ function telaCriar() {
     h("section.pilha", {},
       h("fieldset.escolha", {}, h("legend", {}, "Voz"), h("div.escolha.rolar", {}, lista.map((v) => h("label", {},
         h("input", { type: "radio", name: "voz", value: v.id, checked: op.voz === v.id, onchange: () => { op.voz = v.id; qualidade.hidden = v.tipo === "pronta"; mudou(); } }),
-        h("span", {}, v.nome, h("small", {}, v.tipo === "clone" ? "Sua voz clonada" : v.tipo === "inventada" ? "Voz inventada" : `Pronta. ${v.sobre}`)),
+        h("span", {}, v.nome, h("small", {}, v.tipo === "clone" ? "Voz clonada" : v.tipo === "inventada" ? "Voz inventada" : `Pronta. ${v.sobre}`)),
         v.tipo !== "pronta" && h("button.leve", { type: "button", "aria-label": `Ouvir a gravação de ${v.nome}`, onclick: (e) => { e.preventDefault(); tocar(`/som/voz/${v.id}/timbre.wav`, v.nome); } }, icone("toca"))))),
         !E.vozes.some((v) => v.tipo !== "pronta") && h("a.botao", { href: "#clonar" }, "Clonar a minha voz")),
       vista.qualidade = h("fieldset.escolha.lado", {}, h("legend", {}, "Qualidade"), [["rapido", "Rascunho"], ["equilibrado", "Equilibrado"], ["melhor", "Caprichado"]].map(([v, t]) =>
@@ -289,8 +290,8 @@ function mexerVoz(v) {
   const o = { modo: v.modo };
   return h("div.pilha", {}, h("label", {}, "Nome", n), v.texto && h("p.miudo", {}, `Texto de referência: “${v.texto}”`),
     escolher("Jeito de clonar", o, "modo", [["auto", "Automático (recomendado)"], ["timbre", "Só o timbre"], ["texto", "Timbre e jeito de falar"]]),
-    h("div.fila", {}, acao("Guardar", async () => { await pedir("mudar-voz", { id: v.id, nome: n.value, modo: o.modo }); await buscar(); avisar("Guardado."); }),
-      acao("Apagar a voz", async () => { if (await certeza(`Apagar a voz ${v.nome}? Os áudios já feitos continuam.`)) { await pedir("apagar-voz", { id: v.id }); await buscar(); } }, { classe: ".leve" })));
+    h("div.fila", {}, acao("Guardar", async () => { await pedir("mudar-voz", { id: v.id, nome: n.value, modo: o.modo }); vista.chave = ""; await buscar(); avisar("Guardado."); }),
+      acao("Apagar a voz", async () => { if (await certeza(`Apagar a voz ${v.nome}? Os áudios já feitos continuam.`)) { await pedir("apagar-voz", { id: v.id }); vista.chave = ""; await buscar(); } }, { classe: ".leve" })));
 }
 
 const ROTEIRO = "Era quase meia-noite quando o portão rangeu. O cachorro levantou a cabeça, mas não latiu. Eu desci a escada devagar, um degrau de cada vez, tentando não fazer barulho. Na cozinha, a luz estava acesa! E eu tinha certeza de que havia apagado tudo. Respirei fundo, abri a porta e vi a mesa posta para dois. Tinha café quente, pão e um bilhete com o meu nome. Quem teria entrado na minha casa só para me esperar?";
@@ -304,7 +305,7 @@ function telaClonar() {
   const area = h("div.gravador");
   async function enviar(dado) {
     if (dado.size > 600e6) return avisar("O arquivo passa de 600 MB. Corte um pedaço menor.");
-    area.replaceChildren();
+    encher(area);
     recado.textContent = modelo("ouvido").pronto ? "Ouvindo a gravação e escrevendo o que foi dito. Leva menos de um minuto." : "Lendo a gravação.";
     try {
       const r = await resposta(await fetch(`/api/enviar?canal=${canal.canal}`, { method: "POST", headers: { "X-Clone": "1" }, body: dado }));
@@ -330,12 +331,12 @@ function telaClonar() {
       barra.style.width = `${Math.min(100, Math.max(...q.map(Math.abs)) * 130)}%`;
       const s = Math.floor((Date.now() - comeco) / 1000); hora.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     }, 80);
-    area.replaceChildren(h("p.ler", {}, ROTEIRO), h("div.nivel", {}, barra), h("div.fila", {}, hora, h("button.forte", { type: "button", onclick: () => gravador.stop() }, "Terminei de ler")));
+    encher(area, h("p.ler", {}, ROTEIRO), h("div.nivel", {}, barra), h("div.fila", {}, hora, h("button.forte", { type: "button", onclick: () => gravador.stop() }, "Terminei de ler")));
   }
   function inicio() {
     const arquivo = h("input", { type: "file", accept: "audio/*,video/*", hidden: true, onchange: (e) => e.target.files[0] && enviar(e.target.files[0]) });
     const podeGravar = !!navigator.mediaDevices?.getUserMedia;
-    area.replaceChildren(h("div.fila", {}, podeGravar && acao("Gravar agora", gravar, { classe: ".forte" }), h(`button${podeGravar ? "" : ".forte"}`, { type: "button", onclick: () => arquivo.click() }, "Enviar um arquivo"), arquivo),
+    encher(area, h("div.fila", {}, podeGravar && acao("Gravar agora", gravar, { classe: ".forte" }), h(`button${podeGravar ? "" : ".forte"}`, { type: "button", onclick: () => arquivo.click() }, "Enviar um arquivo"), arquivo),
       !podeGravar && h("p.miudo", {}, "Neste aparelho o navegador só deixa enviar. Grave no gravador do celular e envie aqui."),
       h("details", {}, h("summary", {}, "Minha gravação só tem som em um lado"), escolher("Canal", canal, "canal", [["misto", "Os dois lados"], ["esquerdo", "Só o esquerdo"], ["direito", "Só o direito"]])));
   }

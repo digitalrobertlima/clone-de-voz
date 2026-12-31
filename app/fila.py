@@ -44,7 +44,7 @@ class Fila:
     def __init__(self):
         self.trava = threading.RLock()
         self.sinal = threading.Condition(self.trava)
-        self.trabalhos, self.espera, self.agora = {}, [], None
+        self.trabalhos, self.espera, self.agora, self.desligando = {}, [], None, False
         for p in pasta("trabalhos").glob("*/trabalho.json"):
             t = ler(p)
             if t:
@@ -68,7 +68,8 @@ class Fila:
         return pasta("trabalhos", t["id"])
 
     def _guardar(self, t):
-        if t["id"] in self.trabalhos:
+        # Ao desligar, o disco fica como está: assim o trabalho continua na próxima vez.
+        if t["id"] in self.trabalhos and not self.desligando:
             gravar(self.casa(t) / "trabalho.json", t)
 
     def _enfileirar(self, t):

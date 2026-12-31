@@ -43,7 +43,7 @@ button.leve { background: none; border-color: transparent; color: var(--cinza); 
 button.leve:hover { color: var(--tinta); background: var(--leve); }
 button:disabled { opacity: .5; cursor: not-allowed; }
 :focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
-button svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
+button svg, .botao svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 
 textarea, select, input { font-weight: 400; }
 textarea, input:not([type=range], [type=checkbox], [type=radio], [type=file]), select { font: 400 1rem/1.5 var(--texto); color: inherit; background: var(--folha); border: 1px solid var(--linha); border-radius: 7px; padding: .6rem .7rem; width: 100%; min-height: 42px; }

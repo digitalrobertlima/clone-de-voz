@@ -380,6 +380,7 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        fila.desligando = True
         motor.fechar()
 
 
