@@ -75,6 +75,12 @@ jobs:
           fi
           sha256sum "$MOTOR-${{ matrix.so }}.zip" | tee "$MOTOR-${{ matrix.so }}.zip.sha256"
           ls -la pacote
+      - name: Preparar pelo caminho que a pessoa usa (Windows)
+        if: matrix.so == 'windows'
+        shell: cmd
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File ferramentas.ps1 || exit /b 1
+          ferramentas\uv.exe run --locked python -m app --help
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: false

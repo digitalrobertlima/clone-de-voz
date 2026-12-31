@@ -7,6 +7,7 @@ import mimetypes
 import re
 import secrets
 import shutil
+import signal
 import socket
 import sys
 import threading
@@ -371,6 +372,9 @@ def main():
     print(f"  Seus áudios:       {pasta()}\n\n  Deixe esta janela aberta. Para sair, feche a janela.\n", flush=True)
     if not o.sem_navegador:
         threading.Timer(0.5, webbrowser.open, [endereco]).start()
+    for nome in ("SIGTERM", "SIGHUP"):
+        if hasattr(signal, nome):  # fechar o terminal também fecha o motor
+            signal.signal(getattr(signal, nome), signal.default_int_handler)
     try:
         s.serve_forever()
     except KeyboardInterrupt:

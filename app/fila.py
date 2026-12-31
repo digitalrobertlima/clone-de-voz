@@ -2,6 +2,7 @@
 import re
 import secrets
 import shutil
+import textwrap
 import threading
 import time
 import traceback
@@ -103,7 +104,7 @@ class Fila:
         o = ajeitar(opcoes)
         o["semente"] = o["semente"] or secrets.randbelow(10**6) + 1
         primeiro = re.sub(r"\s+", " ", p["trechos"][0]["texto"])
-        t = {"id": secrets.token_hex(4), "titulo": str(titulo).strip()[:80] or primeiro[:60], "texto": str(texto), "opcoes": o,
+        t = {"id": secrets.token_hex(4), "titulo": str(titulo).strip()[:80] or textwrap.shorten(primeiro, 60, placeholder="…"), "texto": str(texto), "opcoes": o,
              "criado": time.time(), "estado": "fila", "erro": None, "versao": 0,
              "trechos": [x | {"id": i, "tentativas": [], "escolhida": None, "pedidas": 0} for i, x in enumerate(p["trechos"])]}
         with self.trava:

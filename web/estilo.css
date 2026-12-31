@@ -45,7 +45,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 :focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 button svg { width: 1em; height: 1em; fill: currentColor; flex: none; }
 
-textarea, input:not([type=range], [type=checkbox], [type=radio], [type=file]), select { font: inherit; color: inherit; background: var(--folha); border: 1px solid var(--linha); border-radius: 7px; padding: .6rem .7rem; width: 100%; min-height: 42px; }
+textarea, select, input { font-weight: 400; }
+textarea, input:not([type=range], [type=checkbox], [type=radio], [type=file]), select { font: 400 1rem/1.5 var(--texto); color: inherit; background: var(--folha); border: 1px solid var(--linha); border-radius: 7px; padding: .6rem .7rem; width: 100%; min-height: 42px; }
 textarea { resize: vertical; line-height: 1.6; }
 .roteiro { min-height: 40vh; font-size: 1.12rem; padding: 1.1rem 1.2rem; }
 label { display: grid; gap: .3rem; font-weight: 600; font-size: .93rem; }
@@ -95,7 +96,8 @@ details[open] > summary { margin-bottom: .8rem; }
 
 #tocador { position: fixed; inset: auto 0 0; z-index: 6; display: flex; align-items: center; gap: 1rem; padding: .7rem clamp(1rem, 4vw, 2.5rem); background: var(--folha); border-top: 1px solid var(--linha); }
 #tocador audio { flex: 1; height: 40px; min-width: 0; } #tocando { max-width: 30ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-#aviso { position: fixed; left: 50%; bottom: 6rem; transform: translateX(-50%); z-index: 9; background: var(--tinta); color: var(--fundo); padding: .7rem 1.1rem; border-radius: 8px; max-width: min(92vw, 60ch); }
+#aviso { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 9; background: var(--tinta); color: var(--fundo); padding: .7rem 1.1rem; border-radius: 8px; max-width: min(92vw, 60ch); }
+body:has(#tocador:not([hidden])) #aviso { bottom: 5.5rem; }
 #aviso:empty { display: none; }
 
 @media (max-width: 860px) { .duas { grid-template-columns: minmax(0, 1fr); } .roteiro { min-height: 30vh; } }

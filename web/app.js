@@ -19,6 +19,8 @@ function h(tag, props = {}, ...filhos) {
   el.append(...filhos.flat().filter((f) => f != null && f !== false));
   return el;
 }
+// Como o replaceChildren, mas aceita listas e pula o que não existe.
+const pintar = (...f) => tela.replaceChildren(...f.flat().filter((x) => x != null && x !== false));
 const ICONES = { toca: "M4 2l10 6-10 6z", mais: "M7 2h2v5h5v2H9v5H7V9H2V7h5z", baixa: "M7 1h2v7l3-3 1 1-5 5-5-5 1-1 3 3zM2 13h12v2H2z" };
 function icone(n) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -145,7 +147,7 @@ function telaCriar() {
   trocar.style.width = "auto";
 
   const lista = [...E.vozes].filter((v) => v.pode || v.tipo === "pronta");
-  tela.replaceChildren(h("h1", {}, "O que você quer ouvir?"), h("div.duas", {},
+  pintar(h("h1", {}, "O que você quer ouvir?"), h("div.duas", {},
     h("section.pilha", {}, texto,
       h("div.fila", {}, h("button", { type: "button", onclick: () => por(" [pausa 1] ") }, "Pausa"), trocar,
         h("button", { type: "button", onclick: () => por("[ritmo 0,9] ") }, "Mudar o ritmo aqui"),
@@ -161,6 +163,7 @@ function telaCriar() {
         !E.vozes.some((v) => v.tipo !== "pronta") && h("a.botao", { href: "#clonar" }, "Clonar a minha voz")),
       vista.qualidade = h("fieldset.escolha.lado", {}, h("legend", {}, "Qualidade"), [["rapido", "Rascunho"], ["equilibrado", "Equilibrado"], ["melhor", "Caprichado"]].map(([v, t]) =>
         h("label", {}, h("input", { type: "radio", name: "qualidade", checked: op.qualidade === v, onchange: () => { op.qualidade = v; mudou(); } }), t))),
+      conta, lugarBotao,
       h("details.folha", {}, h("summary", {}, "Personalizar"), h("div.pilha", {},
         deslizar("Emoção", op, "emocao", 0.3, 1.3, 0.05, (n) => num(n, 2), "Mais alta varia mais e arrisca mais.", mudou),
         deslizar("Ritmo", op, "ritmo", 0.7, 1.5, 0.05, vezes, null, mudou),
@@ -171,8 +174,7 @@ function telaCriar() {
         escolher("Formato", op, "formato", FORMATOS, mudou),
         h("label.marcar", {}, h("input", { type: "checkbox", checked: op.igualar, onchange: (e) => { op.igualar = e.target.checked; mudou(); } }), h("span", {}, "Igualar o volume, no padrão do YouTube")),
         h("label", {}, "Número da sorte", h("input", { type: "number", min: "0", value: String(op.semente || ""), placeholder: "Sorteado", oninput: (e) => { op.semente = +e.target.value || 0; mudou(); } }), h("span.miudo", {}, "O mesmo número com o mesmo texto repete a mesma fala.")),
-        h("button.leve", { type: "button", onclick: () => { Object.assign(op, { emocao: 0.9, ritmo: 1, tom: 0, pausa_frase: 0.35, pausa_paragrafo: 0.8, modo: "auto", semente: 0, igualar: true }); mudou(); telaCriar(); } }, "Voltar ao padrão"))),
-      conta, lugarBotao)));
+        h("button.leve", { type: "button", onclick: () => { Object.assign(op, { emocao: 0.9, ritmo: 1, tom: 0, pausa_frase: 0.35, pausa_paragrafo: 0.8, modo: "auto", semente: 0, igualar: true }); mudou(); telaCriar(); } }, "Voltar ao padrão"))))));
   const qualidade = vista.qualidade;
   qualidade.hidden = voz(op.voz).tipo === "pronta";
   prever();
@@ -188,7 +190,7 @@ function situacao(a) {
 function barraDe(a) { const i = h("i"); i.style.width = `${(100 * a.feitos) / a.total}%`; return h("div.barra", {}, i); }
 
 function telaAudios() {
-  tela.replaceChildren(h("h1", {}, "Seus áudios"), E.audios.length
+  pintar(h("h1", {}, "Seus áudios"), E.audios.length
     ? h("ul.itens", {}, E.audios.map((a) => h("li", {},
         h("div", {}, h("a.titulo", { href: `#audio/${a.id}` }, a.titulo), h("p.miudo", {}, `${voz(a.voz)?.nome || "Voz apagada"}. ${situacao(a)}. ${new Date(a.criado * 1000).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`), a.erro && h("p.erro", {}, a.erro)),
         h("div.fila", {}, a.estado === "pronto" && h("button", { type: "button", onclick: () => ouvirFinal(a) }, icone("toca"), "Ouvir"),
@@ -206,14 +208,14 @@ async function ouvirFinal(a) {
 async function telaAudio(id) {
   const minha = vista;
   let t;
-  try { t = await resposta(await fetch(`/api/audio/${id}`)); } catch (e) { return tela.replaceChildren(h("p.aviso", {}, e.message), h("a", { href: "#audios" }, "Voltar aos áudios")); }
+  try { t = await resposta(await fetch(`/api/audio/${id}`)); } catch (e) { return pintar(h("p.aviso", {}, e.message), h("a", { href: "#audios" }, "Voltar aos áudios")); }
   if (vista !== minha) return;
   const a = E.audios.find((x) => x.id === id);
   if (!a) return;
   const mexer = (corpo) => pedir("trecho", { id, ...corpo }).then(buscar);
   const o = { ...t.opcoes };
   const ocupado = trabalhando(t);
-  tela.replaceChildren(
+  pintar(
     h("a", { href: "#audios" }, "Voltar aos áudios"),
     h("div.pilha.junto", {}, h("h1", {}, t.titulo), h("p.miudo", {}, `${voz(t.opcoes.voz)?.nome || "Voz apagada"}. ${situacao(a)}`)),
     t.erro && h("p.aviso", {}, t.erro), t.estado === "falando" && barraDe(a),
@@ -270,7 +272,7 @@ function certeza(pergunta) {
 function telaVozes() {
   const minhas = E.vozes.filter((v) => v.tipo !== "pronta");
   const prontas = E.vozes.filter((v) => v.tipo === "pronta");
-  tela.replaceChildren(
+  pintar(
     h("div.fila.entre", {}, h("h1", {}, "Vozes"), h("div.fila", {}, h("a.botao.forte", { href: "#clonar" }, icone("mais"), "Clonar uma voz"), h("a.botao", { href: "#inventar" }, "Inventar uma voz"))),
     h("section.pilha", {}, h("h2", {}, "Suas vozes"), minhas.length
       ? h("ul.itens", {}, minhas.map((v) => h("li", {}, h("div", {}, h("strong", {}, v.nome), h("p.miudo", {}, v.tipo === "clone" ? "Clonada de uma gravação" : `Inventada: ${v.sobre}`)),
@@ -338,7 +340,7 @@ function telaClonar() {
       h("details", {}, h("summary", {}, "Minha gravação só tem som em um lado"), escolher("Canal", canal, "canal", [["misto", "Os dois lados"], ["esquerdo", "Só o esquerdo"], ["direito", "Só o direito"]])));
   }
   inicio();
-  tela.replaceChildren(h("div.estreita.pilha", {}, h("a", { href: "#vozes" }, "Voltar às vozes"), h("p.passo", {}, "Passo 1 de 2"), h("h1", {}, "Me empreste a sua voz"),
+  pintar(h("div.estreita.pilha", {}, h("a", { href: "#vozes" }, "Voltar às vozes"), h("p.passo", {}, "Passo 1 de 2"), h("h1", {}, "Me empreste a sua voz"),
     h("p", {}, "Você lê um texto curto, de uns 40 segundos, como se contasse a história para um amigo. A emoção que você puser na leitura é a que o clone vai copiar."),
     h("p.miudo", {}, "Um quarto com cama e cortina, a um palmo do microfone, dá o melhor resultado. A gravação fica só neste computador."), recado, area,
     !modelo("ouvido").pronto && h("p.miudo", {}, "O “ouvido” ainda não foi baixado: você vai precisar escrever à mão o que foi dito. ", h("a", { href: "#ajustes" }, "Baixar em Ajustes"))));
@@ -357,7 +359,7 @@ function conferirVoz(r) {
   const som = `/som/rascunho/${r.rascunho}`;
   const parte = (a, b, n) => { tocar(`${som}#t=${a},${b}`, n); };
   const janela = new ResizeObserver(desenhar); vista.sair = () => janela.disconnect();
-  tela.replaceChildren(h("div.estreita.pilha", {}, h("a", { href: "#vozes" }, "Voltar às vozes"), h("p.passo", {}, "Passo 2 de 2"), h("h1", {}, "Confira e dê um nome"),
+  pintar(h("div.estreita.pilha", {}, h("a", { href: "#vozes" }, "Voltar às vozes"), h("p.passo", {}, "Passo 2 de 2"), h("h1", {}, "Confira e dê um nome"),
     r.recados.map((x) => h("p.aviso", {}, x)), onda,
     h("p.miudo", {}, "Verde: de onde sai o timbre, para a narração. Âmbar: de onde sai o jeito de falar, para as perguntas."),
     h("label", {}, "O que é dito no trecho âmbar", texto, h("span.miudo", {}, "Precisa bater palavra por palavra. Corrija se eu ouvi errado.")),
@@ -381,7 +383,7 @@ function telaInventar() {
   d.addEventListener("input", () => (vista.descricao = d.value));
   const nome = h("input", { maxlength: "40", placeholder: "Por exemplo: Seu Zé" });
   const criar = (t, c = ".forte") => acao(t, async () => { await pedir("inventar", { descricao: d.value }); await buscar(); }, { classe: c });
-  tela.replaceChildren(h("div.estreita.pilha", {}, h("a", { href: "#vozes" }, "Voltar às vozes"), h("h1", {}, "Invente uma voz"),
+  pintar(h("div.estreita.pilha", {}, h("a", { href: "#vozes" }, "Voltar às vozes"), h("h1", {}, "Invente uma voz"),
     h("p", {}, "Descreva a pessoa: idade, tom, ritmo e jeito. A voz que sair não é de ninguém, e você pode guardar e usar sempre."),
     h("label", {}, "Como é essa voz?", d), h("div.fila", {}, IDEIAS.map((x, i) => h("button.leve", { type: "button", onclick: () => { d.value = vista.descricao = x; } }, `Ideia ${i + 1}`))),
     falta.length ? h("div.pilha", {}, h("p", {}, `Para inventar vozes falta baixar ${tamanho(soma(falta))}, uma vez só.`), falta.map((m) => m.andamento && h("div.pilha.junto", {}, h("strong", {}, m.nome), progresso(m))),
@@ -400,7 +402,7 @@ function telaAjustes() {
   const linhas = h("div.tabela");
   const linha = (d = { de: "", para: "" }) => linhas.append(h("div", {}, h("input", { value: d.de, placeholder: "Escrito", "aria-label": "Como está escrito" }), h("input", { value: d.para, placeholder: "Falado", "aria-label": "Como se fala" }), h("button.leve", { type: "button", onclick: (e) => e.target.parentElement.remove() }, "Tirar")));
   (a.dicionario.length ? a.dicionario : [undefined]).forEach((d) => linha(d));
-  tela.replaceChildren(h("h1", {}, "Ajustes"), h("div.duas", {}, h("div.pilha", {},
+  pintar(h("h1", {}, "Ajustes"), h("div.duas", {}, h("div.pilha", {},
     h("section.folha.pilha", {}, h("h2", {}, "Dicionário de pronúncia"), h("p.miudo", {}, "Para nomes e siglas que saem errados. Exemplo: BIP39 se fala “bip trinta e nove”."), linhas,
       h("div.fila", {}, h("button", { type: "button", onclick: () => linha() }, "Mais uma palavra"), acao("Guardar", async () => {
         await pedir("ajustar", { dicionario: [...linhas.children].map((l) => { const [de, para] = l.querySelectorAll("input"); return { de: de.value, para: para.value }; }).filter((d) => d.de && d.para) }); await buscar(); avisar("Dicionário guardado.");
@@ -431,13 +433,13 @@ function telaBoasVindas() {
         baixando ? h("p.miudo", { role: "status" }, "Pode deixar esta página aberta e fazer outra coisa.") : acao("Baixar e começar", () => pedir("baixar", { itens: falta.map((m) => m.id) }).then(buscar), { classe: ".forte.grande" })]
     : [h("p.passo", {}, "Agora"), h("h1", {}, "Tudo pronto. Falta a sua voz"), h("p", {}, "Você lê um texto de 40 segundos, e eu aprendo o seu timbre e o seu jeito de perguntar."), h("a.botao.forte", { href: "#clonar" }, "Gravar a minha voz")];
   if (!falta.length && temVoz) { pedir("ajustar", { boas_vindas: true }).then(buscar); location.hash = "criar"; }
-  tela.replaceChildren(h("div.estreita.pilha", {}, corpo, h("div", {}, pular)));
+  pintar(h("div.estreita.pilha", {}, corpo, h("div", {}, pular)));
 }
 function telaCodigo() {
   E = null; $("#abas").replaceChildren();
   if ($("#codigo")) return;
   const c = h("input", { id: "codigo", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "7" });
-  tela.replaceChildren(h("form.estreita.pilha", { onsubmit: async (e) => { e.preventDefault(); try { await pedir("entrar", { codigo: c.value }); vista = {}; await buscar(); } catch (er) { avisar(er.message); } } },
+  pintar(h("form.estreita.pilha", { onsubmit: async (e) => { e.preventDefault(); try { await pedir("entrar", { codigo: c.value }); vista = {}; await buscar(); } catch (er) { avisar(er.message); } } },
     h("h1", {}, "Digite o código"), h("p", {}, "São seis números. Eles aparecem no computador, na janela preta e na tela Ajustes."), h("label", {}, "Código", c), h("button.forte.grande", {}, "Entrar")));
   c.focus();
 }
