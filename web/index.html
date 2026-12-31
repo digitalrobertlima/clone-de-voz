@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clone de voz</title>
+<link rel="icon" href="icone.svg">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="#criar"><img src="icone.svg" alt="" width="28" height="28">Clone de voz</a>
+  <nav id="abas" aria-label="Telas"></nav>
+</header>
+<main id="tela" tabindex="-1"></main>
+<aside id="tocador" hidden aria-label="Tocador">
+  <span id="tocando"></span>
+  <audio id="som" controls preload="none"></audio>
+  <button class="leve" id="fechar-som" aria-label="Fechar o tocador">Fechar</button>
+</aside>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script src="app.js" type="module"></script>
+</body>
+</html>

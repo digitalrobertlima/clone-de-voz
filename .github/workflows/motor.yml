@@ -1,0 +1,121 @@
+name: Motor e testes
+
+# Compila o motor (qwentts.cpp) para Windows e Linux e testa o app inteiro com ele.
+# Só publica quando a mudança chega no main e a versão ainda não existe.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: motor-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  MOTOR: motor-1
+  QWENTTS: f7e9ad57e01b2fb6a3f55785d683e09a19cc0153
+
+jobs:
+  motor:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { so: windows, maquina: windows-2022 }
+          - { so: linux, maquina: ubuntu-22.04 }
+    runs-on: ${{ matrix.maquina }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Este repositório usa SHA-256, que o actions/checkout ainda não busca. É público: não precisa de senha.
+      - name: Buscar o app
+        run: |
+          git config --global core.autocrlf false
+          git init -q --object-format=sha256 .
+          git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format=%H
+      - name: Buscar o qwentts.cpp no ponto conferido
+        run: |
+          git clone --filter=blob:none https://github.com/ServeurpersoCom/qwentts.cpp ../q
+          cd ../q
+          git checkout "$QWENTTS"
+          git submodule update --init --depth 1
+          git apply "$GITHUB_WORKSPACE/motor/processador-comum.patch"
+      - name: Compilar
+        run: |
+          extra=()
+          if [ "${{ matrix.so }}" = windows ]; then
+            extra=(-A x64 -DCMAKE_POLICY_DEFAULT_CMP0091=NEW -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded)
+          else
+            extra=(-DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc")
+          fi
+          cmake -S ../q -B ../b -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF \
+            -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON -DGGML_AVX512=OFF \
+            -DGGML_LLAMAFILE=ON "${extra[@]}"
+          cmake --build ../b --config Release --target tts-server -j 4
+      - name: Empacotar
+        run: |
+          mkdir -p pacote
+          cp "$(find ../b -name 'tts-server' -type f -o -name 'tts-server.exe' -type f | head -1)" pacote/
+          cp ../q/LICENSE pacote/LICENCA-qwentts.txt
+          cp ../q/ggml/LICENSE pacote/LICENCA-ggml.txt
+          if [ "${{ matrix.so }}" = windows ]; then
+            # O OpenMP da Microsoft, que o motor usa para dividir o trabalho entre os núcleos.
+            cp "$(find '/c/Program Files/Microsoft Visual Studio' -path '*x64*' -name vcomp140.dll | head -1)" pacote/
+            (cd pacote && 7z a -tzip "../$MOTOR-${{ matrix.so }}.zip" .)
+          else
+            (cd pacote && zip -r "../$MOTOR-${{ matrix.so }}.zip" .)
+          fi
+          sha256sum "$MOTOR-${{ matrix.so }}.zip" | tee "$MOTOR-${{ matrix.so }}.zip.sha256"
+          ls -la pacote
+      - name: Preparar pelo caminho que a pessoa usa (Windows)
+        if: matrix.so == 'windows'
+        shell: cmd
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File ferramentas.ps1 || exit /b 1
+          ferramentas\uv.exe run --locked python -m app --help
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - name: Testes rápidos
+        run: uv run --locked --with pytest pytest -q testes
+      - name: Teste de ponta a ponta, com voz inventada
+        env:
+          PYTHONUTF8: "1"
+        run: uv run --locked python testes/ponta_a_ponta.py "$MOTOR-${{ matrix.so }}.zip"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ env.MOTOR }}-${{ matrix.so }}
+          path: |
+            ${{ env.MOTOR }}-*.zip
+            ${{ env.MOTOR }}-*.zip.sha256
+          if-no-files-found: error
+
+  publicar:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: motor
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          merge-multiple: true
+      - name: Publicar, se esta versão ainda não existe
+        run: |
+          if gh release view "$MOTOR" >/dev/null 2>&1; then
+            echo "$MOTOR já está publicado; nada a fazer."
+          else
+            gh release create "$MOTOR" "$MOTOR"-* --target "$GITHUB_SHA" --title "Motor de voz ($MOTOR)" \
+              --notes "qwentts.cpp $QWENTTS com o ajuste de motor/processador-comum.patch, para processadores com AVX2. O app baixa sozinho."
+          fi

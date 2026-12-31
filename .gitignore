@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+/ferramentas/
+/dados/
+# Nenhum áudio entra neste repositório: a voz de uma pessoa não se publica.
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.opus
+*.flac
+*.webm
+*.gguf
+*.onnx

@@ -1,0 +1,35 @@
+diff --git a/src/backend.h b/src/backend.h
+index d73e8d8..1e182f2 100644
+--- a/src/backend.h
++++ b/src/backend.h
+@@ -28,6 +28,12 @@ struct BackendPair {
+ // Used for GGML CPU thread count: GEMM shares SIMD units across hyperthreads,
+ // so one thread per physical core is optimal.
+ static int backend_cpu_n_threads(void) {
++    if (const char * e = std::getenv("QWEN_THREADS")) {
++        int v = std::atoi(e);
++        if (v > 0) {
++            return v;
++        }
++    }
+     int n = (int) std::thread::hardware_concurrency() / 2;
+     return n > 0 ? n : 1;
+ }
+diff --git a/src/pipeline-tts.cpp b/src/pipeline-tts.cpp
+index f711e6a..11cd319 100644
+--- a/src/pipeline-tts.cpp
++++ b/src/pipeline-tts.cpp
+@@ -1016,6 +1016,13 @@ static void tts_slot_complete(TtsEngine * e, TtsSlot & s) {
+             int       seed     = 0;
+             if (s.ref_codes_ptr != NULL) {
+                 seed = s.ref_codes_T < left_ctx_frames ? s.ref_codes_T : left_ctx_frames;
++                // The seed is decoded only to be trimmed. QWEN_REF_SEED caps it.
++                if (const char * e = std::getenv("QWEN_REF_SEED")) {
++                    int cap = std::atoi(e);
++                    if (cap >= 0 && cap < seed) {
++                        seed = cap;
++                    }
++                }
+             }
+             const int            T_dec = seed + T_frames;
+             std::vector<int32_t> codes_kt((size_t) num_codebooks * (size_t) T_dec);
