@@ -25,6 +25,10 @@ No Linux: instale o [uv](https://docs.astral.sh/uv/) e rode `./ligar.sh`.
 
 ## Clonar a sua voz
 
+Na primeira vez, a página mostra quanto já baixou. Se fechar no meio, ela continua de onde parou.
+
+![Primeiro uso: uma barra para cada arquivo que está baixando](docs/telas/baixando.jpg)
+
 ![Tela de gravação: um texto para ler, o nível do microfone e o relógio](docs/telas/gravar.jpg)
 
 1. Em **Vozes**, toque em **Clonar uma voz** e leia o texto, ou envie um áudio ou vídeo.
