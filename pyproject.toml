@@ -1,0 +1,19 @@
+[project]
+name = "clone-de-voz"
+version = "1.0.0"
+description = "Clonador de voz que roda no seu próprio computador"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "faster-whisper>=1.2.1,<2",
+    "imageio-ffmpeg>=0.6",
+    "espeakng-loader>=0.2.4",
+    "kokoro-onnx>=0.7,<0.8",
+    "num2words>=0.5.14",
+    "numpy>=2",
+    "onnxruntime>=1.20",
+    "phonemizer>=3.3",
+    "psutil>=6",
+]
+
+[tool.uv]
+package = false
