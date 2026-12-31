@@ -94,7 +94,7 @@ O código deste repositório é MIT. O que ele baixa tem licença própria:
 
 ## Mexer no código
 
-`app/` é o servidor em Python, `web/` é a página, sem bibliotecas, e [`motor/`](motor/LEIA-ME.md) explica o motor.
+[`AGENTS.md`](AGENTS.md) explica o projeto para quem for continuar, pessoa ou IA. `app/` é o servidor em Python, `web/` é a página, sem bibliotecas, e [`motor/`](motor/LEIA-ME.md) explica o motor.
 
 ```sh
 uv run --with pytest pytest -q testes
