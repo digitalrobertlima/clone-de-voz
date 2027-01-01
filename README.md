@@ -19,6 +19,10 @@ Precisa de Windows de 64 bits, um processador de 2013 para cá (com AVX2), 8 GB 
 
 3. Na página que abrir, clique em **Baixar e começar**. São uns 2 GB, uma vez só.
 
+Na primeira vez, a página mostra quanto já baixou. Se fechar no meio, abra de novo e clique no mesmo botão: ela continua de onde parou.
+
+![Primeiro uso: uma barra para cada arquivo que está baixando](docs/telas/baixando.jpg)
+
 Nos outros dias, abra `ligar.cmd`, na pasta `clone-de-voz`. Ele busca a versão nova sozinho. Fechou a janela preta, o programa para; o áudio que estava no meio continua na próxima vez.
 
 No Linux: instale o [uv](https://docs.astral.sh/uv/) e rode `./ligar.sh`.

@@ -16,11 +16,11 @@ function h(tag, props = {}, ...filhos) {
     else if (k === "value") el.value = v;
     else el.setAttribute(k, v === true ? "" : v);
   }
-  el.append(...filhos.flat().filter((f) => f != null && f !== false));
+  el.append(...filhos.flat(Infinity).filter((f) => f != null && f !== false));
   return el;
 }
 // Como o replaceChildren, mas aceita listas e pula o que não existe.
-const encher = (el, ...f) => el.replaceChildren(...f.flat().filter((x) => x != null && x !== false));
+const encher = (el, ...f) => el.replaceChildren(...f.flat(Infinity).filter((x) => x != null && x !== false));
 const pintar = (...f) => encher(tela, ...f);
 const ICONES = { toca: "M4 2l10 6-10 6z", mais: "M7 2h2v5h5v2H9v5H7V9H2V7h5z", baixa: "M7 1h2v7l3-3 1 1-5 5-5-5 1-1 3 3zM2 13h12v2H2z" };
 function icone(n) {
